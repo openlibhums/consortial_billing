@@ -69,7 +69,6 @@ class BandForm(BaseBandForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['fee'].required = False
-        self.fields['fee'].disabled = True
 
 
 class EditBandForm(BaseBandForm):
@@ -99,12 +98,8 @@ class EditBandForm(BaseBandForm):
         all_category_choices = supporter_models.BAND_CATEGORY_CHOICES
         choices_without_base = [c for c in all_category_choices if c[0] != 'base']
         self.fields['category'].widget.choices = choices_without_base
-        if self.instance:
-            if self.instance.category == 'special':
-                self.fields['fee'].disabled = False
-            elif self.instance.category == 'calculated':
-                self.fields['fee'].disabled = True
-                self.fields['fee'].required = False
+        if self.instance and if self.instance.category == 'calculated':
+            self.fields['fee'].required = False
 
 
 class SupporterSignupForm(forms.ModelForm):
