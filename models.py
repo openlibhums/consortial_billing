@@ -266,6 +266,7 @@ class Band(models.Model):
     )
     datetime = models.DateTimeField(
         default=timezone.now,
+        verbose_name="Last modified",
     )
     fee = models.IntegerField(
         blank=True,
@@ -406,6 +407,22 @@ class Band(models.Model):
         # Calculate fee if appropriate
         if not self.fee and self.category == 'calculated':
             self.fee, self.warnings = self.calculate_fee()
+
+        # The user has changed an existing band from calculated to special.
+        # In this case we want to create a new band object so we do not throw
+        # off other supporter fees that may be dependant on the existing band.
+        if self.pk and self.category == 'special':
+            previous_category = Band.objects.get(pk=self.pk)
+            if previous_category == 'calculated':
+                self.warnings = ''
+                self.pk = None
+
+        self.datetime = timezone.now()
+
+        # to do: change the type if the fee entered is
+        # different than the calculated one
+
+
         super().save(*args, **kwargs)
 
     def __str__(self):
