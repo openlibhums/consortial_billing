@@ -5,8 +5,11 @@ __maintainer__ = "Open Library of Humanities"
 
 from unittest.mock import patch, Mock
 import decimal
+import importlib
 
+from django.conf import settings
 from django.test import TestCase
+from django.urls import clear_url_caches
 from django.contrib.contenttypes.models import ContentType
 from django.http import HttpRequest
 
@@ -22,6 +25,10 @@ class TestCaseWithData(TestCase):
     @classmethod
     def setUpTestData(cls):
         plugin_settings.install(fetch_data=False)
+        # ensure we load URLs after settings have been set
+        importlib.reload(importlib.import_module("core.include_urls"))
+        importlib.reload(importlib.import_module(settings.ROOT_URLCONF))
+        clear_url_caches()
         cls.press = press_models.Press(domain="supporters.org")
         cls.press.save()
         cls.user_supporter = helpers.create_user('user_supporter@example.org')
