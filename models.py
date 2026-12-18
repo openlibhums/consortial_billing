@@ -266,14 +266,15 @@ class Band(models.Model):
     )
     datetime = models.DateTimeField(
         default=timezone.now,
+        verbose_name="Last modified",
     )
     fee = models.IntegerField(
         blank=True,
         null=True,
         verbose_name='Annual fee',
     )
-    warnings = models.CharField(
-        max_length=255,
+    warnings = models.TextField(
+        max_length=1000,
         blank=True,
         help_text='Warning messages from the fee calculator',
     )
@@ -416,8 +417,11 @@ class Band(models.Model):
                 self.warnings = ''
                 self.pk = None
 
+        self.datetime = timezone.now()
+
         # to do: change the type if the fee entered is
         # different than the calculated one
+
 
         super().save(*args, **kwargs)
 

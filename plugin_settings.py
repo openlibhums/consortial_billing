@@ -12,6 +12,7 @@ DESCRIPTION = 'This plugin helps presses manage consortial support'
 AUTHOR = 'Open Library of Humanities'
 VERSION = '2.3.6'
 JANEWAY_VERSION = "1.9.0"
+
 IS_WORKFLOW_PLUGIN = False
 
 ON_SIGNUP = "on_signup"
