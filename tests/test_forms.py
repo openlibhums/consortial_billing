@@ -9,7 +9,7 @@ from django.core.exceptions import ValidationError
 
 from unittest.mock import patch
 
-from plugins.consortial_billing import forms
+from plugins.consortial_billing import forms, models
 from plugins.consortial_billing.tests import test_models
 
 CB = 'plugins.consortial_billing'
@@ -90,8 +90,11 @@ class FormTests(test_models.TestCaseWithData):
         calc_fee.return_value = (2000, '')
         duplicate_band = copy(self.band_calc_silver_be_small)
         duplicate_band.pk = None
-        duplicate_band.datetime -= timedelta(hours=1)
         duplicate_band.save()
+        # Band.save() resets datetime. Backdate the fixture after saving it.
+        models.Band.objects.filter(pk=duplicate_band.pk).update(
+            datetime=self.band_calc_silver_be_small.datetime - timedelta(hours=1),
+        )
 
         data = {
             'country': 'BE',

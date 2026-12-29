@@ -1,0 +1,47 @@
+{% extends "core/base.html" %}
+{% load i18n static %}
+{% block title %}{{ supporter_form.QUESTION }} - {{ request.press.name }}{% endblock %}
+
+{% block body %}
+    <link href="{% static 'supporters/signup-review.css' %}" rel="stylesheet">
+    <div class="signup-review">
+        <h1>{{ supporter_form.QUESTION }}</h1>
+        {% if review_again %}
+            <p role="alert">{% trans "The details have changed. Please check them again." %}</p>
+        {% endif %}
+        <p>{% trans "You can go back and edit your details before confirming." %}</p>
+        <dl>
+            <dt>{% trans "Institution" %}</dt>
+            <dd>{{ supporter_form.cleaned_data.name }}</dd>
+            {% if supporter_form.cleaned_data.ror %}
+                <dt>ROR</dt>
+                <dd>{{ supporter_form.cleaned_data.ror }}</dd>
+            {% endif %}
+            <dt>{% trans "Billing address" %}</dt>
+            <dd>{{ supporter_form.cleaned_data.address|default:"—"|linebreaksbr }}</dd>
+            <dt>{% trans "Postal code" %}</dt>
+            <dd>{{ supporter_form.cleaned_data.postal_code|default:"—" }}</dd>
+            <dt>{% trans "Include the institution in the public supporter list" %}</dt>
+            <dd>{{ supporter_form.cleaned_data.display|yesno:"Yes,No" }}</dd>
+            <dt>{% trans "Country" %}</dt>
+            <dd>{{ band.country.name }}</dd>
+            <dt>{% trans "Institution size" %}</dt>
+            <dd>{{ band.size }}</dd>
+            <dt>{% trans "Support level" %}</dt>
+            <dd>{{ band.level }}</dd>
+            <dt>{% trans "Billing agent" %}</dt>
+            <dd>{{ band.billing_agent }}</dd>
+            <dt>{% trans "Annual fee" %}</dt>
+            <dd><strong>{{ band.fee }} {{ band.currency.code }}</strong></dd>
+        </dl>
+        {% include 'consortial_billing/elements/warnings.html' with warnings=band.warnings %}
+        {{ signup_agreement|safe }}
+        <form method="post">
+            {% csrf_token %}
+            {% for field in supporter_form %}{{ field.as_hidden }}{% endfor %}
+            {% for field in band_form %}{{ field.as_hidden }}{% endfor %}
+            <button type="submit" name="edit_signup">{% trans "Edit details" %}</button>
+            <button type="submit" name="{{ supporter_form.CONFIRMED_BUTTON_NAME }}">{% trans "Confirm signup" %}</button>
+        </form>
+    </div>
+{% endblock %}

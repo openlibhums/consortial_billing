@@ -1,0 +1,92 @@
+.signup-review {
+    max-width: 48rem;
+    margin: 2rem auto;
+    padding: 0 1.25rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.signup-review h1 {
+    margin-bottom: .75rem;
+    font-size: 1.875rem;
+    font-weight: bold;
+    line-height: 1.2;
+}
+
+.signup-review dl {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    margin: 1.5rem 0;
+    padding: .5rem 1.25rem;
+    background: white;
+    color: #1b2731;
+}
+
+.signup-review dt,
+.signup-review dd {
+    margin: 0;
+    padding: .65rem 0;
+    border-top: 1px solid #dde1e4;
+}
+
+.signup-review dt {
+    font-weight: bold;
+    padding-right: 1rem;
+}
+
+.signup-review dt:first-child,
+.signup-review dd:first-of-type {
+    border: 0;
+}
+
+.signup-review ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+}
+
+.signup-review form {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin: 1.5rem 0;
+}
+
+.signup-review button {
+    padding: .75rem 1rem;
+    font: inherit;
+    font-weight: bold;
+    color: #105777;
+    border: 2px solid #105777;
+    background: white;
+    cursor: pointer;
+}
+
+.signup-review button[name="confirm_signup"] {
+    color: white;
+    background: #105777;
+}
+
+.signup-review button:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px #105777;
+}
+
+@media (max-width: 36rem) {
+    .signup-review dl {
+        display: block;
+    }
+
+    .signup-review dt {
+        padding-bottom: 0;
+    }
+
+    .signup-review dd {
+        padding-top: 0;
+        border: 0;
+    }
+
+    .signup-review button {
+        width: 100%;
+    }
+}
