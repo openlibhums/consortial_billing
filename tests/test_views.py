@@ -147,8 +147,14 @@ class ViewTests(test_models.TestCaseWithData):
         }
         band_save.return_value = self.band_calc_silver_be_small
         supporter_form_save.return_value = self.supporter_antwerp
+        self.request.session = {}
         views.signup(self.request)
-        band_save.assert_called_once_with(commit=True)
+        supporter_form_save.assert_not_called()
+        event_signup.assert_not_called()
+        self.request.POST.pop('sign_up')
+        self.request.POST['confirm_signup'] = ''
+        views.signup(self.request)
+        band_save.assert_called_with(commit=False)
         supporter_form_save.assert_called_once_with(commit=False)
         supporter_save.assert_called_once()
         context = render.call_args.args[2]
@@ -182,6 +188,11 @@ class ViewTests(test_models.TestCaseWithData):
         }
         band_save.return_value = self.band_calc_standard_gb_large
         supporter_save.return_value = self.supporter_bbk
+        self.request.session = {}
+        views.signup(self.request)
+        supporter_save.assert_not_called()
+        self.request.POST.pop('sign_up')
+        self.request.POST['confirm_signup'] = ''
         views.signup(self.request)
         context = render.call_args.args[2]
         self.assertTrue(context['redirect_text'])

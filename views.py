@@ -5,6 +5,7 @@ from django.urls import reverse
 from django.core.management import call_command
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib import messages
+from django.db import transaction
 from django.db.models import OuterRef, Subquery
 from django.views.decorators.http import require_POST
 from django.utils.decorators import method_decorator
@@ -134,31 +135,52 @@ def signup(request):
 
                 supporter_form = forms.SupporterSignupForm(request.POST)
 
-        if 'sign_up' in request.POST:
+        elif any(action in request.POST for action in (
+            supporter_form.CONFIRMABLE_BUTTON_NAME,
+            supporter_form.CONFIRMED_BUTTON_NAME,
+            'edit_signup',
+        )):
+            session_key = f'consortial_billing.signup_review.{request.press.pk}'
+            previous = request.session.pop(session_key, None)
+            supporter_form = forms.SupporterSignupForm(request.POST)
             band_form = forms.BandForm(request.POST)
             if band_form.is_valid():
-                band = band_form.save(commit=True)
-                band_form = forms.BandForm(
-                    instance=band,
-                )
-
-                supporter_form = forms.SupporterSignupForm(request.POST)
-                if supporter_form.is_valid():
-                    supporter = supporter_form.save(commit=False)
-                    supporter.band = band
-                    supporter.save()
-                    supporter_models.SupporterContact.objects.get_or_create(
-                        supporter=supporter,
-                        account=request.user
+                # Recalculate the fee without saving a band during review.
+                band = band_form.save(commit=False)
+                band_form = forms.BandForm(instance=band)
+                if supporter_form.is_confirmed() and previous is None:
+                    messages.warning(
+                        request,
+                        'This review is no longer active. Check for a confirmation '
+                        'before starting another signup.',
                     )
+                elif supporter_form.is_valid() and 'edit_signup' not in request.POST:
+                    current = supporter_form.review_key(band, signup_agreement)
+                    if not supporter_form.is_confirmed() or current != previous:
+                        request.session[session_key] = current
+                        return render(request, 'consortial_billing/confirm_signup.html', {
+                            'band_form': band_form,
+                            'band': band,
+                            'supporter_form': supporter_form,
+                            'signup_agreement': signup_agreement,
+                            'review_again': supporter_form.is_confirmed(),
+                        })
+
+                    with transaction.atomic():
+                        if not band.pk:
+                            band.save()
+                        supporter = supporter_form.save(commit=False)
+                        supporter.band = band
+                        supporter.save()
+                        supporter_models.SupporterContact.objects.get_or_create(
+                            supporter=supporter,
+                            account=request.user,
+                        )
                     if band.billing_agent.redirect_url:
                         redirect_text = utils.setting('redirect_text')
                     else:
                         complete_text = utils.setting('complete_text')
-                    notify.event_signup(
-                        request,
-                        supporter,
-                    )
+                    notify.event_signup(request, supporter)
 
     context = {
         'band_form': band_form,

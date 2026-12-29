@@ -46,6 +46,9 @@
 
                 {% csrf_token %}
                 <div class="input-field col s12 m10 l8">
+                    {{ supporter_form.name.errors }}
+                    {{ supporter_form.ror.as_hidden }}
+                    {{ supporter_form.ror.errors }}
                     <input
                         id="{{ supporter_form.name.id_for_label }}"
                         type="text"
@@ -76,8 +79,8 @@
                                 type="submit"
                                 class="btn btn-large waves-effect waves-light right"
                                 name="sign_up">
-                                Submit
-                                <i class="material-icons right">send</i>
+                                Review signup
+                                <i class="material-icons right">arrow_forward</i>
                             </button>
                         </div>
                     </div>

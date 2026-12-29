@@ -1,6 +1,10 @@
+import json
+
 from django import forms
+from django.core.signing import Signer
 from django.utils import timezone
 
+from core.forms import ConfirmableForm
 from plugins.consortial_billing import models as supporter_models, logic
 
 
@@ -102,7 +106,11 @@ class EditBandForm(BaseBandForm):
             self.fields['fee'].required = False
 
 
-class SupporterSignupForm(forms.ModelForm):
+class SupporterSignupForm(forms.ModelForm, ConfirmableForm):
+    CONFIRMABLE_BUTTON_NAME = 'sign_up'
+    CONFIRMED_BUTTON_NAME = 'confirm_signup'
+    QUESTION = 'Review your support details'
+
 
     class Meta:
         model = supporter_models.Supporter
@@ -117,6 +125,17 @@ class SupporterSignupForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['name'].required = True
+
+    def review_key(self, band, agreement):
+        # Keep only a fingerprint of the reviewed details in the session.
+        details = [
+            self.cleaned_data, band.country.code, band.size_id, band.level_id,
+            band.currency_id, band.currency.code, band.billing_agent_id,
+            band.category, band.fee, band.warnings, agreement,
+        ]
+        return Signer(salt='consortial_billing.signup').signature(
+            json.dumps(details, sort_keys=True),
+        )
 
 
 class EditSupporterForm(SupporterSignupForm):
