@@ -98,7 +98,7 @@ class EditBandForm(BaseBandForm):
         all_category_choices = supporter_models.BAND_CATEGORY_CHOICES
         choices_without_base = [c for c in all_category_choices if c[0] != 'base']
         self.fields['category'].widget.choices = choices_without_base
-        if self.instance and if self.instance.category == 'calculated':
+        if self.instance and self.instance.category == 'calculated':
             self.fields['fee'].required = False
 
 
